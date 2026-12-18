@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Temple of the Sun — Ch.4: The Stone Ape | Banana Arcade</title>
+<meta name="description" content="Flagship Friday, Chapter 4: face the Stone Ape. You can't crack stone with your fists — bait his charge into the arena pillars, then strike the exposed core. Free, no signup.">
+<style>
+:root{--gold:#f5b942;--gold2:#ffd97a;--ink:#171006;--panel:#241708;--panel2:#2f1e0b;--cream:#f7ead2;--teal:#37c8a3;--red:#e4572e;--hp:#e4572e;--st:#37c8a3;--boss:#b06ee8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#120b04;color:var(--cream);font-family:Georgia,'Times New Roman',serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#3a2410 0%,#120b04 60%)}
+#wrap{max-width:1024px;margin:0 auto;padding:10px 10px 26px}
+header.top{text-align:center;padding:8px 4px 4px}
+header.top h1{font-size:clamp(22px,4.6vw,38px);color:var(--gold);letter-spacing:.5px;text-shadow:0 2px 0 #6b430a,0 4px 14px rgba(0,0,0,.6)}
+header.top .sub{font-size:clamp(13px,2.4vw,16px);color:#e8cf9f;margin-top:2px}
+#hud{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--panel);border:2px solid #6b430a;border-radius:12px;padding:8px 10px;margin:8px 0}
+#hud.on{display:flex}
+.barWrap{flex:1 1 130px;min-width:120px}
+.barLabel{font-size:11px;letter-spacing:1px;color:#e8cf9f;display:flex;justify-content:space-between}
+.bar{height:14px;background:#0d0803;border:1px solid #6b430a;border-radius:7px;overflow:hidden}
+.bar>i{display:block;height:100%;transition:width .18s}
+#hpFill{background:linear-gradient(90deg,#b23c17,var(--hp))}
+#stFill{background:linear-gradient(90deg,#1f8a6c,var(--st))}
+#bossWrap{display:none;flex:1 1 100%;order:5}
+#bossWrap.on{display:block}
+#bossFill{background:linear-gradient(90deg,#6d28a8,var(--boss))}
+.chip{background:#0d0803;border:1px solid #6b430a;border-radius:999px;padding:6px 12px;font-size:15px;min-height:36px;display:flex;align-items:center}
+#objective{flex:1 1 100%;order:6;font-size:clamp(13px,2.6vw,16px);color:var(--gold2);background:#0d0803;border:1px dashed #6b430a;border-radius:8px;padding:7px 10px}
+.invBtn{background:var(--panel2);color:var(--cream);border:2px solid #6b430a;border-radius:10px;min-width:64px;min-height:48px;font-family:inherit;font-size:13px;line-height:1.15;cursor:pointer;padding:4px 6px}
+.invBtn small{color:#c9a86a;font-size:10px}
+.invBtn:disabled{opacity:.45;cursor:default}
+.invBtn.ready{border-color:var(--gold);box-shadow:0 0 10px rgba(245,185,66,.55)}
+#muteBtn{background:var(--panel2);color:var(--cream);border:2px solid #6b430a;border-radius:10px;min-width:48px;min-height:48px;font-size:18px;cursor:pointer}
+#stage{position:relative;border:3px solid #6b430a;border-radius:14px;overflow:hidden;background:#1a0f05;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+#banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(13,8,3,.92);border:2px solid var(--gold);color:var(--gold2);border-radius:10px;padding:8px 16px;font-size:clamp(13px,2.6vw,17px);display:none;z-index:5;text-align:center;max-width:92%}
+#prompt{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(13,8,3,.9);border:1px solid var(--teal);color:#bff5e6;border-radius:8px;padding:6px 14px;font-size:clamp(12px,2.4vw,15px);display:none;z-index:5;text-align:center;max-width:92%}
+.screen{position:absolute;inset:0;background:rgba(14,8,2,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 14px;text-align:center;z-index:6;overflow-y:auto}
+.screen.hidden{display:none}
+.screen h2{color:var(--gold);font-size:clamp(21px,4.4vw,32px);text-shadow:0 2px 0 #6b430a}
+.screen .story{max-width:620px;font-size:clamp(13px,2.6vw,16px);line-height:1.5;color:#efe0c2}
+.screen .shelf{font-size:clamp(12px,2.4vw,14px);color:#c9e8dc;background:#0d0803;border:1px solid #2c5a4a;border-radius:8px;padding:7px 12px;max-width:640px}
+.bigBtn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);border:2px solid #6b430a;border-radius:12px;font-family:inherit;font-weight:bold;font-size:clamp(16px,3vw,20px);padding:13px 30px;min-height:56px;cursor:pointer;box-shadow:0 4px 0 #6b430a}
+.bigBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #6b430a}
+.ghostBtn{background:transparent;color:var(--gold2);border:2px solid #6b430a;border-radius:12px;font-family:inherit;font-size:15px;padding:11px 22px;min-height:48px;cursor:pointer}
+.keys{font-size:12.5px;color:#c9a86a;line-height:1.7;max-width:640px}
+.keys b{color:var(--gold2);background:#0d0803;border:1px solid #6b430a;border-radius:5px;padding:1px 6px;font-family:inherit}
+.tipCard{background:linear-gradient(180deg,#2f1e0b,#241708);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;max-width:520px}
+.tipCard .tcTitle{font-size:17px;color:var(--gold2);margin-bottom:4px}
+.tipCard p{font-size:13.5px;line-height:1.45;color:#efe0c2}
+.bananaRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:9px}
+a.banana{display:inline-flex;align-items:center;min-height:48px;background:#0d0803;color:var(--gold2);border:2px solid var(--gold);border-radius:999px;padding:8px 16px;text-decoration:none;font-size:15px}
+a.banana:hover{background:#3a2708}
+.doors{font-size:13.5px;color:#c9a86a}
+.doors a{color:var(--teal)}
+#kongRow{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:2px solid #6b430a;border-radius:12px;padding:10px 12px;margin-top:8px}
+#kongRow img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);flex:0 0 auto}
+#kongRow .who{font-size:12px;letter-spacing:1px;color:var(--gold)}
+#kongTip{font-size:clamp(13px,2.6vw,15.5px);line-height:1.45;font-style:italic;color:#f3e5c6}
+#touch{display:none;justify-content:space-between;gap:8px;margin-top:8px}
+#touch.on{display:flex}
+.tGroup{display:flex;gap:8px}
+.tBtn{width:64px;height:64px;border-radius:50%;background:rgba(47,30,11,.92);border:2px solid var(--gold);color:var(--gold2);font-size:24px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.tBtn.small{width:56px;height:56px;font-size:19px}
+.tBtn:active{background:#6b430a}
+footer{text-align:center;color:#8a6f42;font-size:12.5px;line-height:1.7;margin-top:14px}
+footer a{color:var(--teal)}
+@media (max-width:560px){.barWrap{flex:1 1 40%}.chip{font-size:13px;padding:5px 9px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header class="top">
+ <h1>🏛️ Temple of the Sun</h1>
+ <div class="sub">Chapter 4 — The Stone Ape · Flagship Friday</div>
+</header>
+
+<div id="hud">
+ <div class="barWrap"><div class="barLabel"><span>❤️ HP</span><span id="hpNum">100</span></div><div class="bar"><i id="hpFill" style="width:100%"></i></div></div>
+ <div class="barWrap"><div class="barLabel"><span>⚡ STAMINA</span><span id="stNum">100</span></div><div class="bar"><i id="stFill" style="width:100%"></i></div></div>
+ <div class="chip" id="bananaChip">🍌 0</div>
+ <button class="invBtn" id="ropeBtn" disabled>🪢 Rope<br><small>not yet</small></button>
+ <button class="invBtn" id="baitBtn" disabled>🍌 Bait ×0<br><small>B</small></button>
+ <button class="invBtn" id="atkBtn">⚔️ Strike<br><small>J</small></button>
+ <button id="muteBtn" aria-label="Mute or unmute sound">🔊</button>
+ <div id="bossWrap"><div class="barLabel"><span>🗿 THE STONE APE</span><span id="bossNum">110</span></div><div class="bar"><i id="bossFill" style="width:100%"></i></div></div>
+ <div id="objective">🎯 …</div>
+</div>
+
+<div id="stage">
+ <canvas id="game" width="960" height="540"></canvas>
+ <div id="banner"></div>
+ <div id="prompt"></div>
+
+ <div class="screen" id="homeScreen">
+  <h2>🗿 Chapter 4 — The Stone Ape</h2>
+  <p class="story">Three chapters of trail have led to one courtyard. The Stone Ape has guarded the Guardian Relic since before the temple had a name — a mountain of living rock with a heart of amber. Your fists will not crack him. But stone has habits: he charges what taunts him, he cannot resist a banana, and the old arena pillars are already cracked. <b style="color:var(--gold2)">Make him break himself.</b></p>
+  <div class="shelf" id="shelfHome"></div>
+  <button class="bigBtn" id="startBtn">▶ Enter the Arena</button>
+  <div class="keys">Move <b>◀ ▶</b> / <b>A D</b> · Jump <b>▲</b> / <b>W</b> / <b>Space</b> · Sprint <b>Shift</b> · Strike <b>J</b> · Rope <b>R</b> · Bait <b>B</b> · On a phone, use the round buttons.</div>
+  <div class="tipCard">
+   <div class="tcTitle">🍌 Feed KONG a banana</div>
+   <p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+   <div class="bananaRow">
+    <a class="banana" href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana $3</a>
+    <a class="banana" href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Banana Bunch $5</a>
+    <a class="banana" href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌🍌🍌 Banana Feast $10</a>
+   </div>
+  </div>
+  <div class="doors">New here? <a href="https://questonryan-coder.github.io/temple-of-the-sun-ch1/">Start at Chapter 1</a> — your relic shelf carries across chapters in this browser. Between expeditions: <a href="https://auraflowfocus.com">sleep inside a real place at AuraFlow</a> 🌙</div>
+ </div>
+
+ <div class="screen hidden" id="endScreen">
+  <h2>☀️ The Ape Bows to No One — But He Sleeps</h2>
+  <p class="story" id="endStats"></p>
+  <div class="shelf" id="shelfEnd"></div>
+  <div>
+   <button class="bigBtn" id="againBtn">↻ Run It Again</button>
+   <button class="ghostBtn" id="homeBtn">Temple Gate</button>
+  </div>
+  <div class="tipCard">
+   <div class="tcTitle">🍌 Feed KONG a banana</div>
+   <p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+   <div class="bananaRow">
+    <a class="banana" href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana $3</a>
+    <a class="banana" href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Banana Bunch $5</a>
+    <a class="banana" href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌🍌🍌 Banana Feast $10</a>
+   </div>
+  </div>
+  <div class="doors">Chapter 5 — the polish, upgrades, and the full collection — lands next Flagship Friday. Until then: <a href="https://auraflowfocus.com">sleep inside a real place at AuraFlow</a> 🌙</div>
+ </div>
+
+ <div class="screen hidden" id="loseScreen">
+  <h2>💀 The Stone Ape Keeps His Relic</h2>
+  <p class="story" id="loseStats"></p>
+  <div>
+   <button class="bigBtn" id="retryBtn">↻ Back to Checkpoint</button>
+   <button class="ghostBtn" id="restartBtn">Restart Chapter</button>
+  </div>
+ </div>
+</div>
+
+<div id="kongRow">
+ <img src="kong.webp" alt="KONG, your guide">
+ <div><div class="who">🦍 KONG — YOUR GUIDE</div><div id="kongTip">“Stone can't be punched, explorer. It can only be aimed.”</div></div>
+</div>
+
+<div id="touch">
+ <div class="tGroup">
+  <button class="tBtn" id="tLeft" aria-label="Move left">◀</button>
+  <button class="tBtn" id="tRight" aria-label="Move right">▶</button>
+ </div>
+ <div class="tGroup">
+  <button class="tBtn small" id="tSprint" aria-label="Sprint">⚡</button>
+  <button class="tBtn small" id="tAtk" aria-label="Strike">⚔️</button>
+  <button class="tBtn" id="tJump" aria-label="Jump">▲</button>
+ </div>
+</div>
+
+<footer>
+ Temple of the Sun · Chapter 4 of 5 · Your relic shelf carries over from Chapters 1–3 in this browser.<br>
+ Free forever, no signup · <a href="https://auraflowfocus.com">AuraFlow</a> · <a href="https://walknsit.com">WalkNSit</a>
+</footer>
+</div>
+<script>
+'use strict';
+/* ================= SAVE (shared with Chapters 1-3) ================= */
+const SAVE_KEY='templeOfTheSunSave';
+let save={chapter:1,relics:[],steps:0,wins:0,ch2Best:0,ch2Stars:0,ch3Best:0,ch3Stars:0,ch3Badges:[],kit:{},ch4Best:0,ch4Stars:0,ch4Badges:[]};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s)}catch(e){}
+if(!Array.isArray(save.relics))save.relics=[];
+if(!Array.isArray(save.ch4Badges))save.ch4Badges=[];
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+const RELIC_NAMES={'sun-relic-1':'First Sun Relic','sun-relic-2':'Court Relic','sun-relic-3':'Falls Relic','sun-relic-4':'Altar Relic','sun-relic-5':'Cascade Relic','sun-relic-6':'Guardian Relic'};
+function shelfText(){
+ const got=Object.keys(RELIC_NAMES).filter(id=>save.relics.includes(id));
+ const icons=Object.keys(RELIC_NAMES).map(id=>save.relics.includes(id)?'☀️':'◌').join(' ');
+ return '☀️ Relic shelf: '+icons+' — '+got.length+' of 6'+(got.length?' ('+got.map(id=>RELIC_NAMES[id]).join(', ')+')':' — start Chapter 1 to earn your first')+(save.ch4Best?' · Ch.4 best: '+save.ch4Best+'s '+'★'.repeat(save.ch4Stars||0):'');
+}
+function renderShelves(){document.getElementById('shelfHome').textContent=shelfText();document.getElementById('shelfEnd').textContent=shelfText()}
+renderShelves();
+/* ================= AUDIO (generated, no files) ================= */
+const AudioSys={ctx:null,muted:false,
+ init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+ tone(f,d,type,v,slide){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+d+.02)},
+ noise(d,v){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,len=Math.floor(this.ctx.sampleRate*d),buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=this.ctx.createBufferSource();s.buffer=buf;const g=this.ctx.createGain();g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(this.ctx.destination);s.start(t)},
+ jump(){this.tone(320,.16,'sine',.08,620)},pickup(){this.tone(880,.12,'triangle',.12);setTimeout(()=>this.tone(1320,.16,'triangle',.12),70)},
+ hurt(){this.tone(180,.22,'sawtooth',.12,90)},rope(){this.tone(240,.3,'triangle',.1,520)},
+ bait(){this.tone(520,.18,'sine',.1,260)},eat(){[0,140,280].forEach((ms,i)=>setTimeout(()=>this.tone(300+i*80,.12,'square',.05),ms))},
+ clang(){this.noise(.09,.14);this.tone(1900,.09,'square',.05,1200)},
+ strike(){this.noise(.14,.2);this.tone(160,.2,'triangle',.16,60)},
+ roar(){this.tone(82,.9,'sawtooth',.22,55);this.tone(110,.9,'square',.1,48);this.noise(.7,.1)},
+ slam(){this.noise(.35,.28);this.tone(58,.4,'sine',.3,34)},
+ crack(){this.noise(.3,.24);this.tone(240,.25,'sawtooth',.1,60)},
+ stun(){[1180,940,1180,1560].forEach((f,i)=>setTimeout(()=>this.tone(f,.14,'sine',.09),i*95))},
+ gate(){this.tone(90,.7,'triangle',.16,60);this.tone(140,.7,'sine',.1,80)},
+ claim(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.35,'triangle',.14),i*130))},
+ win(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>this.tone(f,.45,'triangle',.14),i*150))},
+ lose(){[392,330,262,196].forEach((f,i)=>setTimeout(()=>this.tone(f,.4,'triangle',.12),i*170))}
+};
+/* ================= WORLD ================= */
+const W=3900,VIEW_W=960,VIEW_H=540,GRAV=1750;
+const plats=[
+ {x:-60,y:500,w:1110,h:80},                    // A approach ground -60..1050
+ {x:1400,y:500,w:2500,h:80},                   // B arena ground 1400..3900
+ {x:300,y:404,w:150,h:20},{x:560,y:330,w:140,h:20},{x:1560,y:386,w:170,h:20},
+ {x:3520,y:392,w:230,h:24}                     // relic altar platform
+];
+const bridge={id:'ravine',x:1042,y:500,w:366,h:16,anchorX:1006,deployed:false};
+const thorns=[{x:700,w:84}];
+const cache={x:470,y:452,got:false};            // Vine Rope cache (approach)
+const baitBush={x:880,y:446,timer:0};           // approach bait bush
+const arenaBush={x:1720,y:446,timer:0};        // arena bait bush (restock mid-fight, inside the seal)
+const sealGate={x:1596,y:308,w:30,h:192,shut:false,shutT:0}; // slams when the fight starts
+const exitGate={x:3760,y:392,open:false};
+const relic={x:3615,y:336,got:false,risen:false};
+const checkpoints=[{x:110},{x:1450}];
+const PILLAR_X=[1960,2420,2880,3340];
+let pillars=[];
+function seedPillars(){pillars=PILLAR_X.map(x=>({x,y:320,w:56,h:180,broken:false}))}
+let bananas=[];
+function seedBananas(){bananas=[[180,452],[340,356],[600,282],[760,452],[1150,430],[1300,430],[1620,452],[1800,452],[2240,452],[2660,452],[3120,452],[3560,344],[3660,452],[3720,452]].map(([x,y])=>({x,y,got:false}))}
+seedPillars();seedBananas();
+/* ================= STATE ================= */
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let mode='home',tGlob=0,camX=0,shake=0,runTime=0,particles=[];
+const player={x:110,y:430,vx:0,vy:0,w:34,h:52,face:1,onGround:false,anim:0,atkT:0,atkCd:0};
+let hp=100,stamina=100,invuln=0,bananaCount=0,hasRope=false,baitCount=0,hasBaitKit=false;
+let checkpoint={x:110,y:430},objectiveIdx=0,ropeUses=0,baitUsed=false,baitsEaten=0,relicGot=false,deaths=0;
+let fightStarted=false,fightWon=false,darts=[],dartTimer=1.6,waves=[],rocks=[],thrownBait=null,bannerTimer=0;
+const boss={x:3050,y:356,w:104,h:144,hp:110,maxHp:110,state:'dormant',timer:0,dir:-1,vx:0,vy:0,onGround:true,teleDir:0,slamCount:0,flash:0,strikesInStun:0};
+const keys={left:false,right:false,jump:false,sprint:false};
+const OBJECTIVES=[
+ '🎯 Claim the Vine Rope from the supply cache',
+ '🎯 Rig the rope at the golden anchor — cross the ravine (mind the dart wall)',
+ '🎯 Gather Banana Bait from the bush before the arena',
+ '🎯 Enter the arena — wake the Stone Ape',
+ '🎯 Bait his CHARGE into a cracked pillar — then STRIKE the glowing core while he is stunned',
+ '🎯 The Ape is down! Claim the Guardian Relic from the altar',
+ '🎯 Carry the Guardian Relic to the Sun Gate →'
+];
+const KONG_TIPS=[
+ '“Stone can\'t be punched, explorer. It can only be aimed. Stand where a pillar is behind you — then be somewhere else.”',
+ '“When he crouches and the dust shakes, he has already chosen his line. Your only job is not to be standing on it.”',
+ '“A stunned ape is a struck ape. Get in, hit the amber core, get out — greed gets explorers flattened.”',
+ '“Bananas are not beneath him. Toss bait (B) and he will stop a war to eat. Use the pause: heal, breathe, reposition.”',
+ '“His slam sends the ground itself at you in both directions. A shockwave is just a jump you haven\'t taken yet.”',
+ '“Below a third of his strength he stops pretending to be calm. Faster charges, double slams. Stay boring. Stay alive.”'
+];
+let tipIdx=0;
+function setObjective(i){objectiveIdx=i;document.getElementById('objective').textContent=OBJECTIVES[i]}
+function setTip(i){tipIdx=i;document.getElementById('kongTip').textContent=KONG_TIPS[i]}
+function banner(msg,secs){const b=document.getElementById('banner');b.textContent=msg;b.style.display='block';bannerTimer=secs||2.6}
+function prompt(msg){const p=document.getElementById('prompt');if(msg){p.textContent=msg;p.style.display='block'}else p.style.display='none'}
+function awardBadge(id,label){if(!save.ch4Badges.includes(id)){save.ch4Badges.push(id);persist();banner('🏅 Badge earned: '+label,3)}}
+function nearAnchor(){if(!hasRope||bridge.deployed)return null;return (Math.abs(player.x-bridge.anchorX)<95&&Math.abs(player.y+player.h-bridge.y)<130)?bridge:null}
+function refreshHUD(){
+ document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
+ document.getElementById('stFill').style.width=Math.max(0,stamina)+'%';
+ document.getElementById('hpNum').textContent=Math.ceil(Math.max(0,hp));
+ document.getElementById('stNum').textContent=Math.ceil(Math.max(0,stamina));
+ document.getElementById('bananaChip').textContent='🍌 '+bananaCount;
+ document.getElementById('bossFill').style.width=Math.max(0,boss.hp/boss.maxHp*100)+'%';
+ document.getElementById('bossNum').textContent=Math.max(0,Math.ceil(boss.hp));
+ document.getElementById('bossWrap').classList.toggle('on',fightStarted&&!fightWon);
+ const rb=document.getElementById('ropeBtn'),bb=document.getElementById('baitBtn');
+ rb.disabled=!hasRope;rb.innerHTML=hasRope?'🪢 Rope<br><small>R</small>':'🪢 Rope<br><small>not yet</small>';
+ bb.disabled=baitCount<=0;bb.innerHTML='🍌 Bait ×'+baitCount+'<br><small>B</small>';
+ rb.classList.toggle('ready',!!nearAnchor());
+ bb.classList.toggle('ready',hasBaitKit&&baitCount>0&&fightStarted&&!fightWon);
+}
+function solidRects(){const r=plats.slice();if(bridge.deployed)r.push(bridge);pillars.forEach(p=>{if(!p.broken)r.push(p)});if(sealGate.shutT>0)r.push({x:sealGate.x,y:sealGate.y+sealGate.h*(1-sealGate.shutT),w:sealGate.w,h:sealGate.h*sealGate.shutT});return r}
+function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*280,vy:-Math.random()*260,life:.7,color,r:2+Math.random()*3})}
+function hurt(dmg,kx,why){
+ if(invuln>0||mode!=='play')return;
+ hp-=dmg;invuln=1.1;shake=Math.max(shake,.3);AudioSys.hurt();
+ player.vx=kx||0;player.vy=-330;player.onGround=false;
+ burst(player.x+17,player.y+20,'#ff8a5c',10);
+ banner(why+' −'+dmg+' HP',1.6);refreshHUD();
+ if(hp<=0)lose();
+}
+function resetRun(){
+ player.x=110;player.y=430;player.vx=0;player.vy=0;player.face=1;player.atkT=0;player.atkCd=0;
+ hp=100;stamina=100;invuln=0;bananaCount=0;hasRope=false;baitCount=0;hasBaitKit=false;
+ checkpoint={x:110,y:430};ropeUses=0;baitUsed=false;baitsEaten=0;relicGot=false;runTime=0;deaths=0;
+ bridge.deployed=false;cache.got=false;relic.got=false;relic.risen=false;
+ baitBush.timer=0;arenaBush.timer=0;sealGate.shut=false;sealGate.shutT=0;exitGate.open=false;
+ fightStarted=false;fightWon=false;darts=[];dartTimer=1.6;waves=[];rocks=[];thrownBait=null;
+ boss.x=3050;boss.y=356;boss.hp=boss.maxHp;boss.state='dormant';boss.timer=0;boss.vx=0;boss.vy=0;boss.flash=0;boss.slamCount=0;
+ seedPillars();seedBananas();setObjective(0);setTip(0);refreshHUD();camX=0;
+}
+function startPlay(){
+ AudioSys.init();resetRun();mode='play';
+ document.getElementById('homeScreen').classList.add('hidden');
+ document.getElementById('endScreen').classList.add('hidden');
+ document.getElementById('loseScreen').classList.add('hidden');
+ document.getElementById('hud').classList.add('on');
+ document.getElementById('touch').classList.add('on');
+ banner('🏛️ Chapter 4 — The Stone Ape. East, explorer!',2.6);
+}
+function lose(){
+ mode='lose';deaths++;AudioSys.lose();
+ document.getElementById('loseStats').textContent='You fell at: '+OBJECTIVES[objectiveIdx].replace('🎯 ','')+' — '+Math.floor(runTime)+'s into the chapter, the Ape at '+Math.max(0,Math.ceil(boss.hp))+' of '+boss.maxHp+' strength. Your kit waits at the last checkpoint flag.';
+ document.getElementById('loseScreen').classList.remove('hidden');
+}
+function retryCheckpoint(){
+ hp=100;stamina=100;invuln=1.5;player.x=checkpoint.x;player.y=checkpoint.y;player.vx=0;player.vy=0;
+ if(fightStarted&&!fightWon){ // the Ape resets, pillars rise again — a fair rematch
+  boss.hp=boss.maxHp;boss.state='pace';boss.timer=1;boss.x=3050;boss.y=356;boss.vx=0;boss.vy=0;seedPillars();waves=[];rocks=[];thrownBait=null;
+ }
+ mode='play';document.getElementById('loseScreen').classList.add('hidden');refreshHUD();
+ banner('🚩 Back on your feet. He is stone. He can wait. So can you — but don\'t.',2.2);
+}
+function starsFor(){if(deaths===0&&runTime<=280)return 3;if(deaths<=1)return 2;return 1}
+function win(){
+ mode='win';AudioSys.win();
+ if(!save.relics.includes('sun-relic-6'))save.relics.push('sun-relic-6');
+ save.chapter=Math.max(save.chapter||1,4);save.wins=(save.wins||0)+1;
+ const t=Math.floor(runTime),st=starsFor();
+ if(!save.ch4Best||t<save.ch4Best){save.ch4Best=t}
+ save.ch4Stars=Math.max(save.ch4Stars||0,st);
+ awardBadge('ape-felled','The Ape Felled');
+ if(deaths===0)awardBadge('unscathed','Unscathed');
+ if(pillars.every(p=>p.broken))awardBadge('pillar-smasher','Pillar Smasher');
+ if(baitsEaten>=2)awardBadge('bait-tamer','Bait Tamer');
+ if(t<=240)awardBadge('swift-ape','Swift as the River');
+ persist();renderShelves();refreshHUD();
+ document.getElementById('endStats').textContent='The Stone Ape crumbles into a sleeping hill of warm rock, and the Guardian Relic rises on its altar. ⏱ '+t+'s · ❤️ '+Math.ceil(hp)+' HP left · 🍌 '+bananaCount+' bananas · 💀 '+deaths+' fall'+(deaths===1?'':'s')+' · '+'★'.repeat(st)+'☆'.repeat(3-st)+' — the shelf grows. One chapter remains: the polish, and whatever the temple has been saving for last.';
+ document.getElementById('endScreen').classList.remove('hidden');
+}
+
+/* ================= ACTIONS ================= */
+function doRope(){const b=nearAnchor();if(!b)return;b.deployed=true;ropeUses++;AudioSys.rope();banner('🪢 Rope rigged — the ravine has a bridge.',2);if(objectiveIdx===1)setObjective(hasBaitKit?3:2);refreshHUD()}
+function doBait(){
+ if(baitCount<=0||thrownBait)return;
+ baitCount--;baitUsed=true;AudioSys.bait();
+ thrownBait={x:player.x+player.face*46,y:player.y+10,vx:player.face*300,vy:-260,landed:false,eatT:0};
+ refreshHUD();
+}
+function doAttack(){
+ if(player.atkCd>0||mode!=='play')return;
+ player.atkCd=.45;player.atkT=.22;AudioSys.tone(700,.07,'square',.04,300);
+ if(!fightStarted||fightWon)return;
+ const cx=player.x+player.w/2+player.face*52,cy=player.y+24;
+ const bx=boss.x+boss.w/2,by=boss.y+boss.h/2;
+ if(Math.abs(cx-bx)<95&&Math.abs(cy-by)<110){
+  if(boss.state==='stunned'){
+   boss.hp-=9;boss.flash=.15;boss.strikesInStun++;shake=Math.max(shake,.18);
+   AudioSys.strike();burst(bx,by,'#ffd97a',12);
+   banner('💥 Core struck! The Ape: '+Math.max(0,Math.ceil(boss.hp))+' / '+boss.maxHp,1.2);
+   if(boss.hp<=0)bossDie();
+  }else{
+   AudioSys.clang();burst(cx,cy,'#cfd6da',6);
+   banner('🗿 CLANG — stone. Fists won\'t do it. Bait his charge into a pillar!',1.8);
+  }
+  refreshHUD();
+ }
+}
+function bossDie(){
+ fightWon=true;boss.state='dead';boss.timer=2.6;AudioSys.roar();AudioSys.crack();shake=.7;
+ burst(boss.x+boss.w/2,boss.y+60,'#9a8f85',36);burst(boss.x+boss.w/2,boss.y+30,'#ffd97a',20);
+ banner('☀️ THE STONE APE FALLS!',3.4);setTip(5);
+ relic.risen=true;exitGate.open=true;setObjective(5);refreshHUD();
+}
+function startFight(){
+ fightStarted=true;sealGate.shut=true;checkpoint={x:1700,y:430};AudioSys.roar();shake=.6;
+ boss.state='pace';boss.timer=1.2;
+ banner('🗿 THE STONE APE WAKES. The gate seals behind you.',3);setObjective(4);setTip(1);refreshHUD();
+}
+/* ================= BOSS BRAIN ================= */
+function bossPhase(){return boss.hp>boss.maxHp*.66?1:(boss.hp>boss.maxHp*.33?2:3)}
+function bossHitPlayer(dmg,label){
+ if(Math.abs(player.x+17-(boss.x+boss.w/2))<boss.w/2+24&&Math.abs(player.y+26-(boss.y+boss.h/2))<boss.h/2+30){
+  hurt(dmg,(player.x<boss.x?-380:380),label);return true}
+ return false}
+function updateBoss(dt){
+ if(!fightStarted||fightWon)return;
+ const pcx=player.x+17,bcx=boss.x+boss.w/2,dist=pcx-bcx,adir=Math.abs(dist);
+ boss.flash=Math.max(0,boss.flash-dt);
+ if(boss.state!=='stunned'&&boss.state!=='charging'&&boss.state!=='telegraph')boss.dir=dist>=0?1:-1;
+ // bait overrides everything but a charge already flying
+ if(thrownBait&&thrownBait.landed&&boss.state!=='charging'&&boss.state!=='stunned'&&boss.state!=='eating'){
+  boss.state='toBait';boss.timer=0;
+ }
+ switch(boss.state){
+  case 'pace':{
+   const sp=bossPhase()===3?88:64;
+   boss.x+=Math.sign(dist)*Math.min(sp*dt,adir);
+   boss.timer-=dt;
+   if(boss.timer<=0){
+    if(adir<130){boss.state='slamTele';boss.timer=.55;AudioSys.tone(70,.4,'sawtooth',.12,50)}
+    else if(adir>430&&Math.random()<.45){boss.state='throwTele';boss.timer=.6}
+    else{boss.state='telegraph';boss.timer=bossPhase()===3?.55:.75;boss.teleDir=Math.sign(dist)||1;AudioSys.tone(90,.35,'sawtooth',.1,60)}
+   }
+   break}
+  case 'telegraph':
+   boss.timer-=dt;
+   if(boss.timer<=0){boss.state='charging';boss.vx=boss.teleDir*(bossPhase()===3?700:600);AudioSys.roar()}
+   break;
+  case 'charging':{
+   boss.x+=boss.vx*dt;
+   const hitP=pillars.find(p=>!p.broken&&boss.x+boss.w>p.x&&boss.x<p.x+p.w&&boss.y+boss.h>p.y);
+   const hitWall=(boss.teleDir<0&&boss.x<=sealGate.x+sealGate.w+4)||(boss.teleDir>0&&boss.x+boss.w>=3740);
+   if(hitP){
+    hitP.broken=true;AudioSys.crack();shake=.8;burst(hitP.x+28,hitP.y+90,'#9a8f85',30);
+    boss.state='stunned';boss.timer=4.6;boss.strikesInStun=0;boss.vx=0;AudioSys.stun();
+    banner('💫 HE BREAKS THE PILLAR — AND HIMSELF! Strike the core (J)!',2.6);setTip(2);
+   }else if(hitWall){
+    AudioSys.crack();shake=.7;boss.state='stunned';boss.timer=4.6;boss.strikesInStun=0;boss.vx=0;AudioSys.stun();
+    banner('💫 HE RAMS THE ARENA WALL! Strike the core (J)!',2.6);setTip(2);
+   }else if(bossHitPlayer(20,'🗿 His charge flattens you!')){
+    boss.state='pace';boss.timer=1.1;boss.vx=0;
+   }
+   if(boss.x<sealGate.x+sealGate.w)boss.x=sealGate.x+sealGate.w;
+   if(boss.x+boss.w>3760)boss.x=3760-boss.w;
+   break}
+  case 'slamTele':
+   boss.timer-=dt;
+   if(boss.timer<=0){boss.state='slamAir';boss.vy=-980;boss.onGround=false;AudioSys.roar()}
+   break;
+  case 'slamAir':
+   boss.vy+=GRAV*dt;boss.y+=boss.vy*dt;
+   if(boss.y>=356){boss.y=356;boss.onGround=true;boss.state='recover';boss.timer=.8;AudioSys.slam();shake=.8;
+    waves.push({x:boss.x-14,y:474,w:26,h:26,vx:-300},{x:boss.x+boss.w-12,y:474,w:26,h:26,vx:300});
+    if(bossPhase()>=2)waves.push({x:boss.x-14,y:474,w:26,h:26,vx:-185},{x:boss.x+boss.w-12,y:474,w:26,h:26,vx:185});
+    burst(boss.x+52,500,'#cbb391',16);
+   }
+   break;
+  case 'recover':boss.timer-=dt;if(boss.timer<=0){boss.state='pace';boss.timer=bossPhase()===3?.7:1.1}break;
+  case 'throwTele':
+   boss.timer-=dt;
+   if(boss.timer<=0){boss.state='recover';boss.timer=.7;
+    const n=bossPhase()===3?3:2;
+    for(let i=0;i<n;i++){const tx=pcx+(i-(n-1)/2)*90;rocks.push({x:bcx,y:boss.y+16,vx:(tx-bcx)/1.05,vy:-560,t:0})}
+    AudioSys.tone(200,.2,'triangle',.1,90);
+   }
+   break;
+  case 'toBait':{
+   const bx=thrownBait.x,sp=170;
+   if(Math.abs(bcx-bx)<44){boss.state='eating';boss.timer=2.2;AudioSys.eat()}
+   else boss.x+=Math.sign(bx-bcx)*sp*dt;
+   break}
+  case 'eating':
+   boss.timer-=dt;
+   if(boss.timer<=0){baitsEaten++;thrownBait=null;boss.state='pace';boss.timer=1.2;banner('🍌 He ate the bait. '+(baitsEaten>=2?'Twice now — the mighty hunter, tamed by fruit.':''),1.8)}
+   break;
+  case 'stunned':
+   boss.timer-=dt;
+   if(boss.timer<=0){boss.state='pace';boss.timer=.9;banner('🗿 He shakes it off — find another pillar!',2)}
+   break;
+ }
+ // pillars block his pacing (only a full charge breaks them)
+ if(boss.state==='pace'||boss.state==='toBait'){
+  for(const p of pillars){if(p.broken)continue;
+   if(boss.x+boss.w>p.x&&boss.x<p.x+p.w){if(boss.x+boss.w/2<p.x+p.w/2)boss.x=p.x-boss.w;else boss.x=p.x+p.w}}
+ }
+ // standing contact
+ if(boss.state!=='stunned'&&boss.state!=='charging'&&boss.state!=='eating')bossHitPlayer(14,'🗿 You walked into a mountain.');
+}
+/* ================= UPDATE ================= */
+function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(dt){
+ tGlob+=dt;
+ if(bannerTimer>0){bannerTimer-=dt;if(bannerTimer<=0)document.getElementById('banner').style.display='none'}
+ particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;return p.life>0});
+ if(mode!=='play'){prompt(null);return}
+ runTime+=dt;
+ if(invuln>0)invuln-=dt;
+ player.atkCd=Math.max(0,player.atkCd-dt);player.atkT=Math.max(0,player.atkT-dt);
+ if(sealGate.shut&&sealGate.shutT<1){sealGate.shutT=Math.min(1,sealGate.shutT+dt*1.4);if(sealGate.shutT>=1)AudioSys.gate()}
+ // --- movement
+ const sprinting=keys.sprint&&stamina>1&&(keys.left||keys.right);
+ const speed=sprinting?318:212;
+ if(sprinting)stamina=Math.max(0,stamina-26*dt);else stamina=Math.min(100,stamina+(player.onGround?17:9)*dt);
+ player.vx=0;
+ if(keys.left){player.vx=-speed;player.face=-1}
+ if(keys.right){player.vx=speed;player.face=1}
+ player.x+=player.vx*dt;
+ if(player.vx!==0&&player.onGround)player.anim+=dt*(sprinting?13:9);
+ // jump
+ if(keys.jump&&player.onGround){player.vy=-880;player.onGround=false;AudioSys.jump()}
+ player.vy+=GRAV*dt;player.y+=player.vy*dt;player.onGround=false;
+ const solids=solidRects();
+ // vertical landing
+ for(const s of solids){
+  if(player.x+player.w>s.x+2&&player.x<s.x+s.w-2){
+   const feet=player.y+player.h,top=s.y;
+   if(player.vy>=0&&feet>=top&&feet-player.vy*dt<=top+26){player.y=top-player.h;player.vy=0;player.onGround=true}
+   else if(player.vy<0&&player.y<s.y+s.h&&player.y-player.vy*dt>=s.y+s.h-4){player.y=s.y+s.h;player.vy=0}
+  }
+ }
+ // horizontal blocking
+ for(const s of solids){
+  if(rectsOverlap(player,s)){
+   if(player.y+player.h<=s.y+8)continue;
+   if(player.vx>0)player.x=s.x-player.w;else if(player.vx<0)player.x=s.x+s.w;
+   else{const l=Math.abs(player.x+player.w-s.x),r=Math.abs(s.x+s.w-player.x);player.x=l<r?s.x-player.w:s.x+s.w}
+  }
+ }
+ player.x=Math.max(0,Math.min(W-player.w,player.x));
+ if(player.y>620){hurt(18,0,'🌊 The ravine takes its toll!');if(mode==='play'){player.x=checkpoint.x;player.y=checkpoint.y;player.vy=0}}
+ // thorns
+ if(player.onGround)for(const t of thorns){if(player.x+player.w>t.x+6&&player.x<t.x+t.w-6&&player.y+player.h>492)hurt(12,player.face*-260,'🌵 Thorn scrub!')}
+ // dart wall over the ravine
+ if(player.x>900&&player.x<1560){
+  dartTimer-=dt;
+  if(dartTimer<=0){dartTimer=1.5;darts.push({x:1500,y:428+Math.random()*44,vx:-330})}
+ }
+ darts=darts.filter(d=>{d.x+=d.vx*dt;if(rectsOverlap({x:d.x,y:d.y,w:22,h:6},player)){hurt(10,-200,'🎯 A dart from the wall!');return false}return d.x>940});
+ // waves
+ waves=waves.filter(wv=>{wv.x+=wv.vx*dt;if(rectsOverlap(wv,player)){hurt(14,wv.vx>0?260:-260,'🌋 Shockwave! Jump it!');return false}return wv.x>1580&&wv.x<3780});
+ // rocks
+ rocks=rocks.filter(r=>{r.t+=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=900*dt;
+  if(rectsOverlap({x:r.x-11,y:r.y-11,w:22,h:22},player)){hurt(12,r.vx>0?200:-200,'🪨 Thrown stone!');return false}
+  if(r.y>494){burst(r.x,494,'#9a8f85',6);return false}return true});
+ // thrown bait physics
+ if(thrownBait&&!thrownBait.landed){thrownBait.x+=thrownBait.vx*dt;thrownBait.y+=thrownBait.vy*dt;thrownBait.vy+=1100*dt;if(thrownBait.y>=478){thrownBait.y=478;thrownBait.landed=true}}
+ // checkpoints
+ for(const c of checkpoints){if(Math.abs(player.x-c.x)<40&&(checkpoint.x!==c.x)){checkpoint={x:c.x,y:430};banner('🚩 Checkpoint!',1.4)}}
+ // cache
+ if(!cache.got&&Math.abs(player.x-cache.x)<52&&Math.abs(player.y+player.h-500)<70){
+  cache.got=true;hasRope=true;AudioSys.pickup();banner('🪢 Vine Rope claimed! Golden anchors mean rope work (R).',2.6);
+  if(objectiveIdx===0)setObjective(1);refreshHUD();
+ }
+ // bait bushes
+ for(const bush of [baitBush,arenaBush]){
+  if(bush.timer>0)bush.timer-=dt;
+  if(Math.abs(player.x-bush.x)<54&&Math.abs(player.y+player.h-500)<70&&bush.timer<=0){
+   bush.timer=14;baitCount+=2;hasBaitKit=true;AudioSys.pickup();
+   banner('🍌 Banana Bait gathered ×2 (B to toss). Even stone has a stomach.',2.2);
+   if(objectiveIdx===2)setObjective(3);refreshHUD();
+  }
+ }
+ // bananas
+ for(const b of bananas){if(!b.got&&Math.abs(player.x+17-b.x)<30&&Math.abs(player.y+26-b.y)<38){b.got=true;bananaCount++;hp=Math.min(100,hp+6);AudioSys.pickup();refreshHUD()}}
+ // fight trigger
+ if(!fightStarted&&player.x>1660&&player.x<2400)startFight();
+ updateBoss(dt);
+ // relic + exit
+ if(fightWon&&relic.risen&&!relic.got&&Math.abs(player.x+17-relic.x)<44&&Math.abs(player.y+26-relic.y)<70){
+  relic.got=true;relicGot=true;AudioSys.claim();banner('☀️ Guardian Relic claimed!',2.6);setObjective(6);refreshHUD();
+ }
+ if(relicGot&&exitGate.open&&player.x+player.w>exitGate.x)win();
+ // prompt line
+ let pm=null;
+ if(nearAnchor())pm='Press R — rig the Vine Rope';
+ else if(!cache.got&&Math.abs(player.x-cache.x)<70)pm='The supply cache — walk into it';
+ else if(fightStarted&&!fightWon&&boss.state==='stunned')pm='⚔️ STRIKE THE CORE — press J!';
+ else if(fightStarted&&!fightWon&&boss.state==='telegraph')pm='⚠️ HE\'S CHARGING — get a pillar behind you, then JUMP!';
+ prompt(pm);
+ // camera
+ const target=Math.max(0,Math.min(W-VIEW_W,player.x+player.w/2-VIEW_W/2));
+ camX+=(target-camX)*Math.min(1,dt*7);
+ shake=Math.max(0,shake-dt*1.6);
+ refreshHUD();
+}
+
+/* ================= RENDER ================= */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawBG(){
+ const sky=ctx.createLinearGradient(0,0,0,VIEW_H);
+ sky.addColorStop(0,'#f7b733');sky.addColorStop(.45,'#e2703a');sky.addColorStop(1,'#5b2a16');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,VIEW_W,VIEW_H);
+ // sun
+ const sx=VIEW_W*.72-camX*.04%200,sy=96;
+ ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(((VIEW_W*.7-camX*.03)%(VIEW_W+300))+60,sy,52,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,233,168,.35)';ctx.beginPath();ctx.arc(((VIEW_W*.7-camX*.03)%(VIEW_W+300))+60,sy,80,0,7);ctx.fill();
+ // far temple silhouettes (parallax .2)
+ ctx.fillStyle='rgba(84,38,20,.55)';
+ for(let i=-1;i<4;i++){const bx=i*420-camX*.2%420+((camX*.2>=0)?0:0);const px=i*420-((camX*.2)%420);
+  ctx.fillRect(px+60,300,180,200);ctx.fillRect(px+95,262,110,40);ctx.fillRect(px+122,228,56,36);
+  ctx.beginPath();ctx.moveTo(px+40,300);ctx.lineTo(px+150,196);ctx.lineTo(px+260,300);ctx.closePath();ctx.fill()}
+ // mid jungle (parallax .45)
+ ctx.fillStyle='rgba(30,64,32,.75)';
+ for(let i=0;i<10;i++){const px=i*160-((camX*.45)%160);ctx.beginPath();ctx.arc(px+40,505,66,Math.PI,0);ctx.fill();ctx.fillRect(px+34,440,12,70)}
+ ctx.fillStyle='rgba(20,44,24,.9)';
+ for(let i=0;i<8;i++){const px=i*220-((camX*.65)%220);ctx.beginPath();ctx.arc(px+60,520,88,Math.PI,0);ctx.fill()}
+ // ravine darkness between grounds
+ ctx.fillStyle='#0d0602';ctx.fillRect(1050-camX,500,350,40);
+ ctx.fillStyle='rgba(255,120,40,.25)';ctx.fillRect(1050-camX,528,350,6);
+}
+function drawStone(x,y,w,h,base){
+ ctx.fillStyle=base||'#8a6f4d';ctx.fillRect(x,y,w,h);
+ ctx.fillStyle='rgba(255,240,200,.16)';ctx.fillRect(x,y,w,5);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y+h-6,w,6);
+ ctx.strokeStyle='rgba(40,24,8,.5)';ctx.lineWidth=2;
+ const n=Math.max(1,Math.floor(w/90));
+ for(let i=1;i<n;i++){ctx.beginPath();ctx.moveTo(x+w*i/n,y+4);ctx.lineTo(x+w*i/n,y+h-4);ctx.stroke()}
+}
+function drawWorld(){
+ drawBG();
+ const ox=-camX+(shake>0?(Math.random()-.5)*shake*14:0),oy=(shake>0?(Math.random()-.5)*shake*10:0);
+ ctx.save();ctx.translate(ox,oy);
+ // platforms
+ for(const p of plats)drawStone(p.x,p.y,p.w,p.h);
+ // bridge
+ if(bridge.deployed){ctx.strokeStyle='#7a5a2e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bridge.x,bridge.y+4);ctx.quadraticCurveTo(bridge.x+bridge.w/2,bridge.y+16,bridge.x+bridge.w,bridge.y+4);ctx.stroke();
+  ctx.fillStyle='#a67c44';for(let i=0;i<7;i++)ctx.fillRect(bridge.x+8+i*50,bridge.y-2,40,10)}
+ else{ // golden anchor
+  ctx.fillStyle='#f5b942';ctx.fillRect(bridge.anchorX-5,452,10,48);ctx.beginPath();ctx.arc(bridge.anchorX,446,9,0,7);ctx.fill();
+  ctx.fillStyle='#171006';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('⚓',bridge.anchorX,450)}
+ // thorns
+ ctx.fillStyle='#2e5d33';for(const t of thorns){for(let i=0;i<7;i++){const tx=t.x+6+i*(t.w-12)/6;ctx.beginPath();ctx.moveTo(tx,500);ctx.lineTo(tx+6,468);ctx.lineTo(tx+12,500);ctx.closePath();ctx.fill()}}
+ // checkpoints
+ ctx.font='16px serif';for(const c of checkpoints){ctx.fillStyle='#6b4a1f';ctx.fillRect(c.x,452,4,48);ctx.fillStyle=checkpoint.x===c.x?'#f5b942':'#8a6f42';ctx.beginPath();ctx.moveTo(c.x+4,452);ctx.lineTo(c.x+26,459);ctx.lineTo(c.x+4,466);ctx.closePath();ctx.fill()}
+ // cache
+ if(!cache.got){ctx.fillStyle='#7a4a1e';rr(cache.x-22,470,44,30,4);ctx.fill();ctx.fillStyle='#f5b942';ctx.fillRect(cache.x-22,482,44,5);ctx.font='15px serif';ctx.textAlign='center';ctx.fillText('🪢',cache.x,464)}
+ // bait bushes
+ for(const bush of [baitBush,arenaBush]){
+  ctx.fillStyle='#2e5d33';ctx.beginPath();ctx.arc(bush.x,486,30,Math.PI,0);ctx.fill();ctx.beginPath();ctx.arc(bush.x-22,492,20,Math.PI,0);ctx.fill();ctx.beginPath();ctx.arc(bush.x+22,492,20,Math.PI,0);ctx.fill();
+  if(bush.timer<=0){ctx.font='15px serif';ctx.textAlign='center';ctx.fillText('🍌',bush.x-10,478);ctx.fillText('🍌',bush.x+12,470)}
+ }
+ // pillars
+ for(const p of pillars){
+  if(p.broken){ctx.fillStyle='#6e5a40';ctx.fillRect(p.x-4,478,p.w+8,22);ctx.fillRect(p.x+6,462,20,18);ctx.fillRect(p.x+30,468,18,14);continue}
+  drawStone(p.x,p.y,p.w,p.h,'#7d6a4f');
+  ctx.strokeStyle='rgba(20,10,2,.65)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(p.x+12,p.y+14);ctx.lineTo(p.x+26,p.y+70);ctx.lineTo(p.x+16,p.y+120);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(p.x+p.w-10,p.y+30);ctx.lineTo(p.x+p.w-24,p.y+96);ctx.stroke();
+  ctx.fillStyle='#f5b942';ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillText('⚠ CRACKED',p.x+p.w/2,p.y-8);
+ }
+ // seal gate
+ if(sealGate.shutT>0)drawStone(sealGate.x,sealGate.y+sealGate.h*(1-sealGate.shutT),sealGate.w,sealGate.h*sealGate.shutT,'#5d4a30');
+ // altar + relic
+ ctx.fillStyle='#f5b942';ctx.font='20px serif';ctx.textAlign='center';
+ if(!relic.got){const bobY=relic.risen?Math.sin(tGlob*2.4)*5:0;
+  if(relic.risen){ctx.fillText('☀️',relic.x,relic.y+bobY);ctx.fillStyle='rgba(255,217,122,.3)';ctx.beginPath();ctx.arc(relic.x,relic.y-6+bobY,26,0,7);ctx.fill()}
+  else ctx.fillText('◌',relic.x,relic.y)}
+ // exit gate
+ ctx.fillStyle=exitGate.open?'#ffd97a':'#8a6f42';ctx.fillRect(exitGate.x,392,10,108);ctx.fillRect(exitGate.x+44,392,10,108);ctx.fillRect(exitGate.x,392,54,10);
+ ctx.font='15px serif';ctx.fillText(exitGate.open?'☀️':'🔒',exitGate.x+27,382);
+ // bananas
+ ctx.font='16px serif';for(const b of bananas)if(!b.got)ctx.fillText('🍌',b.x,b.y+6);
+ // thrown bait
+ if(thrownBait){ctx.font='17px serif';ctx.fillText('🍌',thrownBait.x,thrownBait.y+6)}
+ // darts
+ ctx.fillStyle='#d8dee2';for(const d of darts){ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+22,d.y+3);ctx.lineTo(d.x,d.y+6);ctx.closePath();ctx.fill()}
+ // waves
+ for(const wv of waves){ctx.fillStyle='#a9834f';rr(wv.x,wv.y,wv.w,wv.h,8);ctx.fill();ctx.fillStyle='#d8b878';rr(wv.x+4,wv.y+4,10,8,4);ctx.fill()}
+ // rocks
+ for(const r of rocks){ctx.fillStyle='#7d7268';ctx.beginPath();ctx.arc(r.x,r.y,11,0,7);ctx.fill();ctx.fillStyle='#9a8f85';ctx.beginPath();ctx.arc(r.x-3,r.y-3,4,0,7);ctx.fill()}
+ drawBoss();drawPlayer();
+ // particles
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)}ctx.globalAlpha=1;
+ ctx.restore();
+}
+function drawBoss(){
+ if(boss.state==='dead'){
+  // a sleeping hill of warm rock
+  ctx.fillStyle='#6e5a40';ctx.beginPath();ctx.arc(boss.x+boss.w/2,502,74,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#7d6a4f';ctx.beginPath();ctx.arc(boss.x+boss.w/2-30,502,40,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#ffd97a';ctx.font='15px serif';ctx.textAlign='center';ctx.fillText('💤',boss.x+boss.w/2,428);
+  return;
+ }
+ const bx=boss.x,by=boss.y+(boss.state==='telegraph'?6+Math.sin(tGlob*40)*2:0);
+ const enr=bossPhase()===3;
+ ctx.save();
+ if(boss.flash>0){ctx.shadowColor='#ffd97a';ctx.shadowBlur=26}
+ // legs
+ ctx.fillStyle='#5d4a30';ctx.fillRect(bx+16,by+112,26,32);ctx.fillRect(bx+boss.w-42,by+112,26,32);
+ // body
+ ctx.fillStyle=boss.flash>0?'#a68a5f':'#7d6a4f';rr(bx,by+34,boss.w,86,18);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.22)';rr(bx,by+96,boss.w,24,10);ctx.fill();
+ // arms
+ const armSwing=boss.state==='charging'?-14:(boss.state==='pace'?Math.sin(tGlob*5)*5:0);
+ ctx.fillStyle='#6e5a40';rr(bx-24,by+44+armSwing,26,66,10);ctx.fill();rr(bx+boss.w-2,by+44-armSwing,26,66,10);ctx.fill();
+ ctx.fillStyle='#5d4a30';ctx.beginPath();ctx.arc(bx-11,by+116+armSwing,13,0,7);ctx.fill();ctx.beginPath();ctx.arc(bx+boss.w+11,by+116-armSwing,13,0,7);ctx.fill();
+ // head
+ ctx.fillStyle='#8a7554';rr(bx+18,by-6,68,52,12);ctx.fill();
+ ctx.fillStyle='#5d4a30';ctx.fillRect(bx+18,by-14,68,10); // brow ridge
+ // eyes
+ const eyeC=boss.state==='stunned'?'#8a8a8a':(enr?'#ff5a3c':'#ffb03a');
+ ctx.fillStyle=eyeC;
+ if(boss.state==='stunned'){ctx.font='bold 15px Georgia';ctx.textAlign='center';ctx.fillText('×',bx+38,by+22);ctx.fillText('×',bx+66,by+22)}
+ else{ctx.beginPath();ctx.arc(bx+38,by+18,5,0,7);ctx.fill();ctx.beginPath();ctx.arc(bx+66,by+18,5,0,7);ctx.fill()}
+ // mouth
+ ctx.strokeStyle='#2c1c08';ctx.lineWidth=3;ctx.beginPath();
+ if(boss.state==='stunned'){ctx.arc(bx+52,by+40,7,0,7)}else{ctx.moveTo(bx+36,by+38);ctx.lineTo(bx+68,by+38)}
+ ctx.stroke();
+ // the amber core
+ const coreR=boss.state==='stunned'?15+Math.sin(tGlob*9)*3:10;
+ ctx.fillStyle=boss.state==='stunned'?'#ffd97a':'#c47b2a';
+ ctx.beginPath();ctx.arc(bx+boss.w/2,by+76,coreR,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,240,190,.85)';ctx.beginPath();ctx.arc(bx+boss.w/2,by+76,coreR*.45,0,7);ctx.fill();
+ ctx.restore();
+ if(boss.state==='stunned'){ctx.font='16px serif';ctx.textAlign='center';for(let i=0;i<3;i++){const a=tGlob*2.4+i*2.1;ctx.fillText('⭐',bx+boss.w/2+Math.cos(a)*36,by-16+Math.sin(a)*7)}}
+ if(boss.state==='telegraph'){ctx.fillStyle='#ff5a3c';ctx.font='bold 26px Georgia';ctx.textAlign='center';ctx.fillText('!',bx+boss.w/2,by-30)}
+}
+function drawPlayer(){
+ const p=player,blink=invuln>0&&Math.floor(tGlob*14)%2===0;
+ if(blink)return;
+ const run=p.onGround&&p.vx!==0?Math.sin(p.anim)*4:0;
+ ctx.save();
+ // legs
+ ctx.fillStyle='#4a3418';ctx.fillRect(p.x+6,p.y+38+Math.max(0,run),8,14-Math.max(0,run));ctx.fillRect(p.x+20,p.y+38+Math.max(0,-run),8,14-Math.max(0,-run));
+ // body (expedition shirt)
+ ctx.fillStyle='#2e7d6b';rr(p.x+4,p.y+16,26,24,5);ctx.fill();
+ // head + hat
+ ctx.fillStyle='#c98d5e';ctx.beginPath();ctx.arc(p.x+17,p.y+10,9,0,7);ctx.fill();
+ ctx.fillStyle='#d8a03c';ctx.fillRect(p.x+4,p.y+1,26,5);ctx.fillRect(p.x+9,p.y-5,16,7);
+ // strike arm
+ if(p.atkT>0){ctx.strokeStyle='#d8dee2';ctx.lineWidth=4;ctx.beginPath();const ax=p.x+17+p.face*20;ctx.moveTo(p.x+17,p.y+22);ctx.lineTo(ax,p.y+14);ctx.stroke();ctx.fillStyle='#f5b942';ctx.fillRect(ax-2,p.y+8,4,12)}
+ else{ctx.fillStyle='#2e7d6b';ctx.fillRect(p.x+(p.face>0?26:0),p.y+18,6,14)}
+ ctx.restore();
+}
+/* ================= INPUT ================= */
+function bindHold(id,on,off){const el=document.getElementById(id);const s=e=>{e.preventDefault();on()};const x=e=>{e.preventDefault();off()};el.addEventListener('touchstart',s,{passive:false});el.addEventListener('mousedown',s);el.addEventListener('touchend',x);el.addEventListener('mouseup',x);el.addEventListener('mouseleave',x)}
+bindHold('tLeft',()=>keys.left=true,()=>keys.left=false);
+bindHold('tRight',()=>keys.right=true,()=>keys.right=false);
+bindHold('tJump',()=>keys.jump=true,()=>keys.jump=false);
+bindHold('tSprint',()=>keys.sprint=true,()=>keys.sprint=false);
+bindHold('tAtk',()=>doAttack(),()=>{});
+const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ShiftLeft:'sprint',ShiftRight:'sprint'};
+document.addEventListener('keydown',e=>{
+ if(KEYMAP[e.code]!==undefined){keys[KEYMAP[e.code]]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()}
+ if(e.code==='KeyR')doRope();
+ if(e.code==='KeyB')doBait();
+ if(e.code==='KeyJ'||e.code==='KeyF')doAttack();
+ if(e.code==='Enter'&&mode==='home')startPlay();
+});
+document.addEventListener('keyup',e=>{if(KEYMAP[e.code]!==undefined)keys[KEYMAP[e.code]]=false});
+canvas.addEventListener('touchstart',e=>{ // tap-to-walk toward the tap
+ const r=canvas.getBoundingClientRect(),tx=(e.touches[0].clientX-r.left)/r.width*VIEW_W+camX;
+ keys.left=tx<player.x;keys.right=tx>player.x+player.w;
+ setTimeout(()=>{keys.left=false;keys.right=false},260);
+},{passive:true});
+document.getElementById('startBtn').addEventListener('click',startPlay);
+document.getElementById('againBtn').addEventListener('click',startPlay);
+document.getElementById('homeBtn').addEventListener('click',()=>{mode='home';document.getElementById('endScreen').classList.add('hidden');document.getElementById('homeScreen').classList.remove('hidden');document.getElementById('hud').classList.remove('on');document.getElementById('touch').classList.remove('on');renderShelves()});
+document.getElementById('retryBtn').addEventListener('click',retryCheckpoint);
+document.getElementById('restartBtn').addEventListener('click',startPlay);
+document.getElementById('ropeBtn').addEventListener('click',doRope);
+document.getElementById('baitBtn').addEventListener('click',doBait);
+document.getElementById('atkBtn').addEventListener('click',doAttack);
+document.getElementById('muteBtn').addEventListener('click',function(){AudioSys.init();AudioSys.muted=!AudioSys.muted;this.textContent=AudioSys.muted?'🔇':'🔊'});
+/* ================= LOOP ================= */
+let lastT=0;
+function frame(ts){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.033,lastT?(ts-lastT)/1000:.016);lastT=ts;
+ if(mode==='play'||mode==='win'||mode==='lose')update(dt);else{tGlob+=dt;if(bannerTimer>0){bannerTimer-=dt;if(bannerTimer<=0)document.getElementById('banner').style.display='none'}}
+ drawWorld();
+}
+requestAnimationFrame(frame);
+refreshHUD();
+</script>
+</body>
+</html>
